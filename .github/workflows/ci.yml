@@ -15,12 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Syntax check shell scripts
+      - name: Syntax check shell & Python scripts
         run: |
           bash -n pqc-check.sh
           bash -n pqc-site-check.sh
           bash -n templates/vpn/wireguard-add-psk.sh
           bash -n templates/pki/openssl-mldsa-ca.sh
+          python3 -m py_compile pqc-web.py
 
       - name: Run shellcheck (if available)
         run: |

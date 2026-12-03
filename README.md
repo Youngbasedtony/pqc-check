@@ -11,7 +11,8 @@ Before changing configs, read [docs/threat-model-and-footguns.md](docs/threat-mo
 ## Repository layout
 
 - `pqc-check.sh`: Zero-dependency, strictly read-only audit script (macOS Bash 3.2 and Linux Bash 4+).
-- `pqc-site-check.sh`: Interactive & batch **Account Website Screen Check** that scans all the websites where you have accounts for post-quantum TLS 1.3 (`X25519MLKEM768`), ciphers, certificates, and HSTS, with terminal screen view and self-contained HTML report (`--html`).
+- `pqc-web.py`: Local browser dashboard (`127.0.0.1` only, Python 3 stdlib, zero external deps) with drag-and-drop CSV import (password-manager safe: secrets stripped in-browser), line-by-line paste, concurrent scanning for 300+ sites, live streaming progress, and CSV/JSON export.
+- `pqc-site-check.sh`: Interactive & batch CLI **Account Website Screen Check** with terminal screen view and standalone HTML report (`--html`).
 - `sites.example.txt`: Starter list of websites (copy to `sites.local.txt`, which is gitignored).
 - `templates/ssh/`: Safe `ssh_config` and `sshd_config` drop-ins for OpenSSH 10.0+.
 - `templates/tls/`: Post-quantum TLS 1.3 configs for Nginx (OpenSSL 3.5+) and Caddy (Go 1.24+).
@@ -41,6 +42,14 @@ Output valid JSON for CI or dashboards:
 ```
 
 ### 2. Screen-check all websites where you have accounts
+
+**Option A — Browser dashboard (best for 100–300+ sites or CSV imports):**
+```bash
+./pqc-web.py
+```
+Opens `http://127.0.0.1:8765/` in your browser. Paste sites line by line or drop a CSV file (including Chrome, Safari, Apple Passwords, 1Password, Bitwarden, or Firefox exports — CSVs are parsed in-browser so usernames and passwords are discarded immediately and never sent to the local server). Scans concurrently (16–24 workers) with live progress and CSV/JSON export.
+
+**Option B — Terminal CLI:**
 Run interactively and paste any domains or full URLs (one per line or comma-separated):
 
 ```bash
