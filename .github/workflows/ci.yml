@@ -4,16 +4,21 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      include_macos:
+        description: "Also run on GitHub-hosted macos-latest runner"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 jobs:
   verify:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Syntax check shell & Python scripts
         run: |
@@ -21,7 +26,7 @@ jobs:
           bash -n pqc-site-check.sh
           bash -n templates/vpn/wireguard-add-psk.sh
           bash -n templates/pki/openssl-mldsa-ca.sh
-          python3 -m py_compile pqc-web.py
+          python3 -W error -m py_compile pqc-web.py
 
       - name: Run shellcheck (if available)
         run: |
@@ -40,3 +45,16 @@ jobs:
           ./pqc-site-check.sh --help >/dev/null
           ./templates/vpn/wireguard-add-psk.sh --write /tmp/ci-test.psk
           rm -f /tmp/ci-test.psk
+
+  verify-macos:
+    if: github.event_name == 'workflow_dispatch' && inputs.include_macos
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Syntax & smoke test on macOS
+        run: |
+          bash -n pqc-check.sh pqc-site-check.sh templates/vpn/wireguard-add-psk.sh templates/pki/openssl-mldsa-ca.sh
+          python3 -W error -m py_compile pqc-web.py
+          ./pqc-check.sh --format json | python3 -m json.tool >/dev/null
+          ./pqc-site-check.sh --help >/dev/null
