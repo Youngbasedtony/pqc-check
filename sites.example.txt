@@ -1,0 +1,16 @@
+# List websites where you have accounts (one per line).
+# Copy this file to `sites.local.txt` (gitignored) so your personal account list
+# is never committed to git:
+#   cp sites.example.txt sites.local.txt
+#   ./pqc-site-check.sh --file sites.local.txt
+#
+# Full URLs, bare domains, and optional :port are all accepted.
+# Lines starting with # and blank lines are ignored.
+
+cloudflare.com
+google.com
+signal.org
+github.com
+apple.com
+# https://your-bank.example.com/login
+# mail.proton.me

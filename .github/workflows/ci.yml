@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax check shell scripts
+        run: |
+          bash -n pqc-check.sh
+          bash -n pqc-site-check.sh
+          bash -n templates/vpn/wireguard-add-psk.sh
+          bash -n templates/pki/openssl-mldsa-ca.sh
+
+      - name: Run shellcheck (if available)
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S warning pqc-check.sh pqc-site-check.sh templates/vpn/wireguard-add-psk.sh templates/pki/openssl-mldsa-ca.sh
+          fi
+
+      - name: Run read-only pqc-check.sh and validate JSON
+        run: |
+          ./pqc-check.sh --format table
+          ./pqc-check.sh --format markdown >/dev/null
+          ./pqc-check.sh --format json | python3 -m json.tool >/dev/null
+
+      - name: Test pqc-site-check.sh help & WireGuard PSK helper
+        run: |
+          ./pqc-site-check.sh --help >/dev/null
+          ./templates/vpn/wireguard-add-psk.sh --write /tmp/ci-test.psk
+          rm -f /tmp/ci-test.psk

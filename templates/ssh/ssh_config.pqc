@@ -1,0 +1,35 @@
+# Post-Quantum SSH Client Config Template (~/.ssh/config)
+# Requires OpenSSH 10.0+ (or 9.9+ for mlkem768x25519-sha256).
+#
+# SAFE ROLLOUT:
+# 1. Verify your client version first: ssh -V
+# 2. Test a target host before removing classical fallbacks:
+#    ssh -vv -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com your-host
+# 3. Put strict PQC-only hosts first, or list legacy exceptions explicitly above `Host *`.
+
+# Example: Strict post-quantum KEX for hosts you control (OpenSSH 10.0+)
+Host prod-* my-pqc-server.example.com
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com
+    Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+    MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+
+# Example: Isolated legacy host that cannot run OpenSSH 9.9+ yet (Item 10)
+# Prefer reaching legacy hosts over a WireGuard tunnel with a 256-bit PSK.
+# Host legacy-router
+#     HostName 10.99.0.1
+#     KexAlgorithms curve25519-sha256,diffie-hellman-group16-sha512
+#     Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+
+# Global defaults:
+# Option A (strict - disables all classical KEX fallbacks globally):
+# Uncomment ONLY after verifying all hosts you connect to support PQC KEX.
+# Host *
+#     KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com
+#     Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+#     MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+
+# Option B (safe transition - prefers PQC KEX, drops AES-128 and SHA-1):
+Host *
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256
+    Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+    MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
